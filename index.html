@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Versus IPL" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-180.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <title>Versus IPL — Auction Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="toast" class="toast"></div>
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">⚡</div>
+        <div>
+          Versus IPL
+          <span class="brand-sub">AUCTION ARENA • 25–27</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:4px;">
+        <button id="mpStatusBtn" class="icon-btn" title="Create or Join Online Multiplayer Room">🌐 Play</button>
+        <button id="shufflePoolBtn" class="icon-btn" title="Shuffle remaining players across all teams & refresh photos">🔀</button>
+        <button id="flipToggleBtn" class="icon-btn" title="Flip top team panel 180° for face-to-face play">⇅</button>
+        <button id="soundToggleBtn" class="icon-btn active" title="Toggle bid sound effects">🔊</button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: SETUP (Dynamic 2–10 Teams + Custom Purse ₹10 Cr – ₹100 Cr + Gradient Clash) -->
+    <section id="view-setup" class="view active">
+      <div class="scroll-body">
+        <!-- Active Teams Clash Preview -->
+        <div class="clash-banner">
+          <div class="clash-logos-row" id="clashLogosPreview" style="width:100%;"></div>
+        </div>
+
+        <!-- AUCTION MODE: Pass & Play (Friends) vs Players + AI vs Online Rooms -->
+        <div class="card">
+          <div class="section-label">
+            <span>Auction Mode</span>
+            <span style="color:var(--gold);">10s Auto-Hammer</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+            <button type="button" class="primary-cta" style="padding:10px;font-size:12px;" id="setupCreateRoomBtn">🏠 Create Room</button>
+            <button type="button" class="secondary-cta" style="padding:10px;font-size:12px;border-color:rgba(56,189,248,0.5);color:var(--sky);" id="setupJoinRoomBtn">🔗 Join Room</button>
+          </div>
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" id="modeFriendsBtn" data-mode="FRIENDS">
+              <strong>👥 Friends</strong>
+              <span>2–10 players same phone</span>
+            </button>
+            <button type="button" class="mode-btn" id="modeAiBtn" data-mode="AI">
+              <strong>🤖 Players + AI</strong>
+              <span>1+ friends vs AI teams</span>
+            </button>
+          </div>
+          <div id="aiOptionsRow" style="display:none;margin-top:10px;padding-top:9px;border-top:1px solid var(--border);">
+            <div class="section-label" style="margin-bottom:6px;">
+              <span>Tap Teams: Human (YOU) vs AI</span>
+              <span id="humanTeamLabel" style="color:var(--emerald);">1 Human • 1 AI</span>
+            </div>
+            <div class="chip-row" id="humanTeamChips" style="margin-bottom:9px;"></div>
+            <div class="section-label" style="margin-bottom:6px;">
+              <span>AI Intelligence</span>
+              <span id="aiDiffHint" style="color:var(--text-muted);font-weight:600;text-transform:none;">Realistic IPL valuations</span>
+            </div>
+            <div class="chip-row" id="aiDiffChips">
+              <button type="button" class="pill-btn" data-diff="CHILL">Easy</button>
+              <button type="button" class="pill-btn active" data-diff="BALANCED">Balanced</button>
+              <button type="button" class="pill-btn" data-diff="AGGRESSIVE">Aggressive</button>
+              <button type="button" class="pill-btn" data-diff="SMARTER">🧠 Smarter</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Purse Slider (₹10 Cr – ₹100 Cr) -->
+        <div class="card">
+          <div class="section-label">
+            <span>Custom Purse Per Team</span>
+            <span style="color:var(--gold);">₹10 Cr – ₹100 Cr</span>
+          </div>
+          <div class="purse-display">
+            <div id="purseLabel" class="purse-value">₹100 Cr</div>
+            <div class="purse-input-wrap">
+              <span>₹</span>
+              <input id="purseInput" type="number" min="10" max="100" step="1" value="100" />
+              <span>Cr</span>
+            </div>
+          </div>
+          <input id="purseSlider" type="range" min="10" max="100" step="1" value="100" />
+          <div class="range-bounds"><span>Min ₹10 Cr</span><span>₹55 Cr</span><span>Max ₹100 Cr</span></div>
+          <div class="preset-row">
+            <button class="pill-btn" data-purse="10">₹10 Cr</button>
+            <button class="pill-btn" data-purse="25">₹25 Cr</button>
+            <button class="pill-btn" data-purse="50">₹50 Cr</button>
+            <button class="pill-btn" data-purse="75">₹75 Cr</button>
+            <button class="pill-btn active" data-purse="100">₹100 Cr</button>
+          </div>
+        </div>
+
+        <!-- Playing Teams Picker (Choose 2 to 10 teams — bid buttons adjust automatically!) -->
+        <div class="card">
+          <div class="section-label">
+            <span>Playing Teams (Tap to Add/Remove)</span>
+            <span id="selectedCountLabel" style="color:var(--gold);">2 / 10</span>
+          </div>
+
+          <div class="count-bar">
+            <div>
+              <div style="font-size:12px;font-weight:800;">Kitne players / buttons?</div>
+              <div class="helper-note">Jitni teams select hongi, utne hi bid buttons milenge</div>
+            </div>
+            <div class="stepper-controls">
+              <button id="removeTeamBtn" class="step-btn" title="Remove last team">−</button>
+              <span id="teamCountValue" class="step-count">2</span>
+              <button id="addTeamBtn" class="step-btn" title="Add another IPL team">+</button>
+            </div>
+          </div>
+
+          <div id="multiTeamGrid" class="team-grid"></div>
+        </div>
+
+        <!-- Season Pool & Options -->
+        <div class="card">
+          <div class="section-label">
+            <span>Player Pool Seasons</span>
+            <span id="poolCountLabel">0 players</span>
+          </div>
+          <div class="chip-row" id="seasonFilterChips">
+            <button class="pill-btn active" data-season="ALL">All (2025–2027)</button>
+            <button class="pill-btn" data-season="2025">2025</button>
+            <button class="pill-btn" data-season="2026">2026</button>
+            <button class="pill-btn" data-season="2027">2027</button>
+          </div>
+
+          <div class="section-label" style="margin-top:10px;margin-bottom:6px;">
+            <span>Category (Capped / Uncapped)</span>
+          </div>
+          <div class="chip-row" id="capFilterChips">
+            <button class="pill-btn active" data-cap="ALL">All Players</button>
+            <button class="pill-btn" data-cap="CAPPED">Capped</button>
+            <button class="pill-btn" data-cap="UNCAPPED">Uncapped</button>
+          </div>
+
+          <div class="section-label" style="margin-top:10px;margin-bottom:6px;">
+            <span>Role Filter (Auction Sets)</span>
+          </div>
+          <div class="chip-row" id="roleFilterChips">
+            <button class="pill-btn active" data-role="ALL">All Roles</button>
+            <button class="pill-btn" data-role="BAT">Batter (BAT)</button>
+            <button class="pill-btn" data-role="BOWL">Bowler (BOWL)</button>
+            <button class="pill-btn" data-role="AR">All-Rounder (AR)</button>
+            <button class="pill-btn" data-role="WK">Wicket-Keeper (WK)</button>
+            <button class="pill-btn" data-role="OS">Overseas</button>
+          </div>
+
+          <div class="section-label" style="margin-top:10px;margin-bottom:6px;">
+            <span>Player Order (Queue Mix)</span>
+          </div>
+          <div class="chip-row" id="orderModeChips">
+            <button type="button" class="pill-btn active" data-order="IPL_MIX">🎲 Mixed (No Same Team)</button>
+            <button type="button" class="pill-btn" data-order="RANDOM">🔀 Full Random</button>
+            <button type="button" class="pill-btn" data-order="TEAM">By Team</button>
+          </div>
+
+          <div class="section-label" style="margin-top:10px;margin-bottom:6px;">
+            <span>Bid Increment Slabs</span>
+          </div>
+          <div class="chip-row" id="slabModeChips">
+            <button type="button" class="pill-btn active" data-slab="OFFICIAL">Official IPL (+5/10/20/25L)</button>
+            <button type="button" class="pill-btn" data-slab="FAST">Fast (+25/50L / +1Cr)</button>
+          </div>
+          <div class="toggle-line">
+            <div>
+              <div>Face-to-Face Flip (180°)</div>
+              <div class="helper-note">Top team buttons ulte karo (ek phone par aamne-saamne)</div>
+            </div>
+            <input id="flipSetupCheck" type="checkbox" style="width:20px;height:20px;accent-color:var(--gold);" />
+          </div>
+          <div class="helper-note" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+            <strong>10s Auto-Timer:</strong> 10s mein bid na aane par highest bidder ko auto <strong>SOLD</strong> (ya no bid = <strong>UNSOLD</strong>)! Base-price stealing blocked.<br />
+            <strong>IPL Bid Slabs:</strong> &lt;₹1Cr: +₹5L • ₹1–2Cr: +₹10L • ₹2–5Cr: +₹20L • ₹5Cr+: +₹25L
+          </div>
+        </div>
+
+        <button id="startAuctionBtn" class="primary-cta">🔨 Start Live IPL Auction</button>
+        <button id="openPlayersFromSetup" class="secondary-cta">📋 Browse / Add 2025–2027 Players</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: LIVE GRADIENT BIDDING ARENA -->
+    <section id="view-auction" class="view">
+      <div class="arena" id="auctionArena">
+        <!-- DYNAMIC TOP TEAM BID BUTTONS -->
+        <div id="topBidZone" class="bid-zone cols-1"></div>
+
+        <!-- CENTER STAGE: PLAYER PHOTO + STATS + STAMP OVERLAY -->
+        <div class="center-stage" id="centerStage">
+          <!-- Rubber Stamp Slam Overlay -->
+          <div id="stampOverlay" class="stamp-overlay">
+            <div id="stampMark" class="stamp-mark">SOLD</div>
+          </div>
+
+          <!-- Right to Match (RTM) Card Decision Overlay -->
+          <div id="rtmOverlay" class="rtm-overlay"></div>
+
+          <!-- Stadium Spotlight Player Photo Backdrop (no dull black box!) -->
+          <div id="stageBackdrop" class="stage-backdrop"></div>
+          <div class="stage-content-layer">
+          <!-- IPL Auction Set / Category Banner -->
+          <div id="setCategoryBanner" class="set-category-banner">⭐ MARQUEE SET</div>
+          <div class="stage-top">
+            <div id="stageSeasons" class="season-badges"></div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button id="rerunSkippedBtn" class="slab-pill" style="display:none;cursor:pointer;">Skipped: 0</button>
+              <button id="rerunUnsoldBtn" class="slab-pill" style="display:none;cursor:pointer;border-color:rgba(244,63,94,0.5);color:#fda4af;">↺ 0</button>
+              <span id="slabPill" class="slab-pill">+₹20 L</span>
+              <span id="stageQueuePos" style="font-size:10px;color:var(--text-muted);font-weight:700;">1/260</span>
+              <span id="timerPill" class="timer-pill">10s</span>
+            </div>
+          </div>
+
+          <div class="timer-track"><div id="timerFill" class="timer-fill" style="width:100%;"></div></div>
+
+          <div class="player-hero" id="playerHero">
+            <div id="playerPhotoSlot"></div>
+            <div class="player-info">
+              <div id="playerName" class="player-name">Virat Kohli</div>
+              <div class="player-meta-line">
+                <span id="playerRole" class="role-tag">BAT</span>
+                <span id="playerCapTag" class="role-tag">CAPPED</span>
+                <span id="playerCountry">🇮🇳 India</span>
+                <span id="playerBase">Base ₹2 Cr</span>
+              </div>
+              <div id="playerHistory" class="player-history-line">2025: RCB • 2026: RCB • 2027: RCB</div>
+            </div>
+          </div>
+
+          <!-- 4-Box IPL Career Stats -->
+          <div id="statsStrip" class="stats-strip"></div>
+
+          <!-- Animated Shot Highlights Reel Strip + YouTube Highlights Link -->
+          <div class="highlights-strip">
+            <div class="hl-marquee-wrap">
+              <div id="hlTickerText" class="hl-marquee-text">🔥 IPL STAR • Highlights Loading...</div>
+            </div>
+            <button id="hlWatchLink" type="button" class="hl-watch-btn">▶ Shots</button>
+          </div>
+
+          <div class="current-bid-bar">
+            <div class="cb-left">
+              <span>Current Bid</span>
+              <strong id="currentBidText">₹2 Cr</strong>
+            </div>
+            <div id="currentLeaderBadge" class="cb-leader">Opening Bid</div>
+          </div>
+
+          <div id="aiHeroBidRow" class="ai-hero-bid-row" style="display:none;">
+            <button id="aiHeroBidBtn" type="button" class="pod-bid-btn ai-hero-bid-btn"></button>
+            <button id="aiHeroSkipBtn" type="button" class="pod-skip-corner" title="Skip this player">⏭</button>
+          </div>
+
+          <div class="stage-controls">
+            <button id="pauseBtn" class="ctrl-btn" style="border-color:rgba(56,189,248,0.45);color:var(--sky);">⏳ Wait</button>
+            <div id="autoTimerStatus" class="ctrl-btn" style="cursor:default;background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.4);color:#6ee7b7;font-size:9.5px;display:grid;place-items:center;">⏱ Auto 0s</div>
+            <button id="undoBtn" class="ctrl-btn">↩ Undo</button>
+            <button id="nextBtn" class="ctrl-btn" style="border-color:rgba(251,191,36,0.55);color:var(--gold);" title="Jump straight to final winning bid without waiting">⏩ Final</button>
+          </div>
+          </div>
+        </div>
+
+        <!-- DYNAMIC BOTTOM TEAM BID BUTTONS -->
+        <div id="bottomBidZone" class="bid-zone cols-1"></div>
+      </div>
+
+      <!-- Bottom Maximize Squads Drawer Handle -->
+      <div class="squad-drawer-bar" id="openDrawerBar">
+        <span style="font-size:10px;font-weight:800;color:var(--gold);">🏆 Team Squads</span>
+        <div class="drawer-handle-pill"></div>
+        <span style="font-size:10px;font-weight:800;color:var(--text-muted);">⤢ Maximize</span>
+      </div>
+
+      <!-- Expandable / Maximizable In-Arena Squad Drawer -->
+      <div id="arenaSquadDrawer" class="arena-squad-drawer">
+          <div class="drawer-header">
+          <div>
+            <div style="font-size:14px;font-weight:900;">Live Team Squads</div>
+            <div id="drawerSubTitle" class="helper-note">Tap any team to inspect bought players & stats</div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button id="drawerTradeBtn" class="icon-btn" title="Open Trade Window">🔄</button>
+            <button id="drawerImportBtn" class="icon-btn" style="background:var(--gold);color:#111827;border-color:transparent;">🏏 Match</button>
+            <button id="closeDrawerBtn" class="icon-btn">✕</button>
+          </div>
+        </div>
+        <div id="drawerTeamTabs" class="drawer-team-tabs"></div>
+        <div id="drawerBody" class="drawer-body"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: PLAYERS DIRECTORY (Photo + Stats + Season Filters) -->
+    <section id="view-players" class="view">
+      <div class="scroll-body">
+        <div style="display:flex;gap:6px;">
+          <input id="playerSearch" class="search-input" type="text" placeholder="Search player, team, country..." />
+          <button id="openAddPlayerBtn" class="icon-btn" style="flex-shrink:0;">+ Add</button>
+          <button id="openImportBtn" class="icon-btn" style="flex-shrink:0;">CSV</button>
+        </div>
+        <div class="filter-scroll" id="dirSeasonFilters">
+          <button class="pill-btn active" data-ds="ALL">All Seasons</button>
+          <button class="pill-btn" data-ds="2025">2025</button>
+          <button class="pill-btn" data-ds="2026">2026</button>
+          <button class="pill-btn" data-ds="2027">2027</button>
+        </div>
+        <div class="filter-scroll" id="dirCapFilters">
+          <button class="pill-btn active" data-dc="ALL">All</button>
+          <button class="pill-btn" data-dc="CAPPED">Capped</button>
+          <button class="pill-btn" data-dc="UNCAPPED">Uncapped</button>
+        </div>
+        <div class="filter-scroll" id="dirRoleFilters">
+          <button class="pill-btn active" data-dr="ALL">All Roles</button>
+          <button class="pill-btn" data-dr="BAT">BAT</button>
+          <button class="pill-btn" data-dr="BOWL">BOWL</button>
+          <button class="pill-btn" data-dr="AR">AR</button>
+          <button class="pill-btn" data-dr="WK">WK</button>
+          <button class="pill-btn" data-dr="OS">Overseas</button>
+        </div>
+        <div class="filter-scroll" id="dirTeamFilters"></div>
+        <div id="dirSummary" class="helper-note"></div>
+        <div id="playerDirectoryList" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: SQUADS & PURSE SUMMARY -->
+    <section id="view-squads" class="view">
+      <div class="scroll-body">
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-size:14px;font-weight:900;">Team Squads & Purse Left</div>
+              <div id="squadSummaryNote" class="helper-note">Starting purse: ₹100 Cr</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button id="exportSquadsBtn" class="icon-btn">Export</button>
+              <button id="resetAuctionBtn" class="icon-btn" style="color:#fda4af;">Reset</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1.2fr 0.85fr 0.85fr 0.7fr;gap:5px;">
+            <button id="importCompetitionBtn" class="primary-cta" style="padding:10px;font-size:11px;">🏏 Match</button>
+            <button id="openRetainBtn" class="secondary-cta" style="padding:10px;font-size:10.5px;color:var(--emerald);border-color:rgba(16,185,129,0.45);">📌 Retain</button>
+            <button id="openTradeBtn" class="secondary-cta" style="padding:10px;font-size:10.5px;color:var(--gold);border-color:rgba(251,191,36,0.45);">🔄 Trade</button>
+            <button id="importJsonFileBtn" class="secondary-cta" style="padding:10px;font-size:10.5px;">📂 JSON</button>
+          </div>
+          <input id="importSquadsFile" type="file" accept=".json" style="display:none;" />
+        </div>
+        <div id="squadsContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: MATCH & TOURNAMENT ARENA -->
+    <section id="view-match" class="view">
+      <div class="scroll-body" id="matchViewBody"></div>
+    </section>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav" style="grid-template-columns:repeat(5,1fr);">
+      <button class="nav-btn active" data-tab="setup"><span class="ico">⚙️</span>Setup</button>
+      <button class="nav-btn" data-tab="auction"><span class="ico">🔨</span>Auction</button>
+      <button class="nav-btn" data-tab="players"><span class="ico">📋</span>Players</button>
+      <button class="nav-btn" data-tab="squads"><span class="ico">🏆</span>Squads</button>
+      <button class="nav-btn" data-tab="match"><span class="ico">🏏</span>Match</button>
+    </nav>
+
+    <!-- MODAL: ONLINE MULTIPLAYER ROOM -->
+    <div id="mpModal" class="modal-backdrop">
+      <div class="modal-sheet" id="mpModalBody"></div>
+    </div>
+
+    <!-- MODAL: IN-APP HIGHLIGHTS REEL -->
+    <div id="highlightsModal" class="modal-backdrop">
+      <div class="modal-sheet" id="highlightsModalBody"></div>
+    </div>
+
+    <!-- MODAL: NEXT SEASON RETENTION -->
+    <div id="retainModal" class="modal-backdrop">
+      <div class="modal-sheet" id="retainModalBody"></div>
+    </div>
+
+    <!-- MODAL: TRADE WINDOW -->
+    <div id="tradeModal" class="modal-backdrop">
+      <div class="modal-sheet" id="tradeModalBody"></div>
+    </div>
+
+    <!-- MODAL: PLAYER PROFILE -->
+    <div id="playerDetailModal" class="modal-backdrop">
+      <div class="modal-sheet" id="playerDetailBody"></div>
+    </div>
+
+    <!-- MODAL: ADD PLAYER -->
+    <div id="addPlayerModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:16px;font-weight:900;">Add New Player</h3>
+          <button class="icon-btn" data-close="addPlayerModal">✕</button>
+        </div>
+        <div class="field-group">
+          <label>Player Name</label>
+          <input id="newPlayerName" type="text" placeholder="e.g. Ayush Verma" />
+        </div>
+        <div class="field-group">
+          <label>Photo URL (optional — real photo lagane ke liye)</label>
+          <input id="newPlayerPhoto" type="url" placeholder="https://..." />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field-group">
+            <label>Country</label>
+            <input id="newPlayerCountry" type="text" value="India" />
+          </div>
+          <div class="field-group">
+            <label>Role</label>
+            <select id="newPlayerRole">
+              <option value="BAT">Batter (BAT)</option>
+              <option value="BOWL">Bowler (BOWL)</option>
+              <option value="AR">All-Rounder (AR)</option>
+              <option value="WK">Wicket-Keeper (WK)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field-group">
+            <label>Category</label>
+            <select id="newPlayerCap">
+              <option value="CAPPED">Capped</option>
+              <option value="UNCAPPED">Uncapped</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Base Price (Lakhs)</label>
+            <input id="newPlayerBase" type="number" min="20" max="500" step="10" value="30" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Team</label>
+          <select id="newPlayerTeam"></select>
+        </div>
+        <div class="field-group">
+          <label>Seasons</label>
+          <input id="newPlayerSeasons" type="text" value="2025, 2026, 2027" />
+        </div>
+        <button id="saveNewPlayerBtn" class="primary-cta" style="padding:12px;">Save Player</button>
+      </div>
+    </div>
+
+    <!-- MODAL: CSV IMPORT -->
+    <div id="importModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:16px;font-weight:900;">Bulk Import Players (CSV)</h3>
+          <button class="icon-btn" data-close="importModal">✕</button>
+        </div>
+        <p class="helper-note">Format: <code>Name, Country, Role, BaseLakhs, TeamCode, 2025|2026|2027, PhotoURL(optional)</code></p>
+        <div class="field-group">
+          <textarea id="csvInput" rows="6" placeholder="Vaibhav Kumar, India, BAT, 30, CSK, 2026|2027&#10;Aaron Finch, Australia, BAT, 150, MI, 2025"></textarea>
+        </div>
+        <button id="importCsvBtn" class="primary-cta" style="padding:12px;">Import Players</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="multiplayer.js"></script>
+  <script src="match.js"></script>
+  <script src="trade.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
